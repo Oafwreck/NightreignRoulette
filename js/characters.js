@@ -3,7 +3,8 @@
    All 10 playable Nightfarers (Base 8 + DLC "The Forsaken Hollows" 2)
    ========================================================================== */
 
-window.NR_CHARACTERS = [
+(function (root) {
+root.NR_CHARACTERS = [
   {
     id: 'wylder',
     nameJa: '追跡者',
@@ -173,7 +174,7 @@ window.NR_CHARACTERS = [
  * @param {number} size radius in px
  * @param {string} strokeColor
  */
-window.drawNightfarerEmblem = function (ctx, type, size, strokeColor) {
+root.drawNightfarerEmblem = function (ctx, type, size, strokeColor) {
   ctx.save();
   ctx.strokeStyle = strokeColor;
   ctx.fillStyle = strokeColor;
@@ -387,7 +388,7 @@ window.drawNightfarerEmblem = function (ctx, type, size, strokeColor) {
 /**
  * Generate an inline SVG string of the same heraldic emblem for HTML result cards.
  */
-window.getNightfarerEmblemSVG = function (type) {
+root.getNightfarerEmblemSVG = function (type) {
   const paths = {
     greatsword:
       '<polygon points="16,3 19,9 18,22 14,22 13,9" /><line x1="16" y1="7" x2="16" y2="20" /><line x1="8" y1="22" x2="24" y2="22" /><line x1="16" y1="22" x2="16" y2="29" />',
@@ -413,3 +414,4 @@ window.getNightfarerEmblemSVG = function (type) {
 
   return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type] || ''}</svg>`;
 };
+})(typeof module !== 'undefined' ? module.exports : window);

@@ -1,155 +1,208 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELDEN RING NIGHTREIGN — 夜渡りルーレット</title>
-  <meta name="description" content="ELDEN RING NIGHTREIGN（エルデンリング ナイトレイン）で使用するキャラクター（夜渡り）を毎回ランダムに選ぶルーレットサイト。ソロ・デュオ・トリオ出撃やDLCキャラ対応。" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="css/styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ELDEN RING NIGHTREIGN — 夜渡り選定の円環</title>
+  <meta name="description" content="ソロ・デュオ・トリオの夜渡りと縛りプレイ内容を選ぶナイトレインの出撃ルーレット。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- All fonts loaded via Google Fonts under SIL Open Font License 1.1 (OFL-1.1) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Noto+Sans+JP:wght@400;500;600&amp;family=Shippori+Mincho:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/characters.js"></script>
+  <script defer src="js/expedition-data.js"></script>
+  <script defer src="js/state-utils.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/wheel.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
-  <div class="night-backdrop" aria-hidden="true"></div>
+  <div class="night-atmosphere" aria-hidden="true">
+    <div class="night-vignette"></div>
+    <div class="night-grain"></div>
+    <div class="grace-embers">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <svg aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="i-star" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="12.5" stroke-opacity=".55"/>
+      <circle cx="16" cy="16" r="8.5" stroke-opacity=".35"/>
+      <path d="M16 1.5 17.6 14.4 30.5 16 17.6 17.6 16 30.5 14.4 17.6 1.5 16 14.4 14.4Z" fill="currentColor" stroke="none"/>
+      <path d="M7.2 7.2 11.4 11.4M20.6 20.6 24.8 24.8M24.8 7.2 20.6 11.4M11.4 20.6 7.2 24.8" stroke-opacity=".65"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5a4.5 4.5 0 0 1 0-6.4l3.6-3.6a4.5 4.5 0 0 1 6.4 6.4l-2.2 2.2M14.5 9.5a4.5 4.5 0 0 1 0 6.4l-3.6 3.6a4.5 4.5 0 0 1-6.4-6.4l2.2-2.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="12.5" rx="1"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-roll" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.4-4.8L3.5 8.5M3.5 3.5v5h5M4 13a8 8 0 0 0 14.4 4.8l2.1-2.3m0 5v-5h-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.2 20h19.6ZM12 9.5v4.8m0 2.7v.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3.5m0 13V22M2 12h3.5m13 0H22"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 3.5h11.5a2 2 0 0 1 2 2V8h-3.5V5.5a2 2 0 0 1 1.5-2M7 3.5a2 2 0 0 0-2 2V18a2.5 2.5 0 0 0 2.5 2.5h9a2 2 0 0 0 2-2V8M9 8.5h5.5M9 12h4.5M9 15.5h3"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M8.5 13 18.5 3l2.5-.5-.5 2.5-10 10M6 10.5l7.5 7.5M9.5 14 4 19.5M3 18.5l2.5 2.5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6.5M4 5v6h6M12 8v4.5l3.2 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></symbol>
+  </svg>
 
   <header class="site-header">
-    <div class="site-header-inner">
-      <div class="brand">
-        <h1 class="brand-title">
-          <span class="brand-latin">ELDEN RING NIGHTREIGN</span>
-          <span class="brand-ja">夜渡り選定の円環</span>
-        </h1>
+    <div class="container header-inner">
+      <div class="brand-lockup">
+        <h1><svg aria-hidden="true"><use href="#i-star"/></svg><span><small>ELDEN RING NIGHTREIGN</small>夜渡り選定の円環</span></h1>
       </div>
-
-      <div class="header-actions">
-        <button type="button" id="fast-toggle-btn" class="ghost-toggle" aria-pressed="false">
-          <span class="toggle-dot" aria-hidden="true"></span>
-          <span class="toggle-label">高速回転</span>
-        </button>
-        <button type="button" id="sound-toggle-btn" class="ghost-toggle is-active" aria-pressed="true">
-          <span class="toggle-dot" aria-hidden="true"></span>
-          <span class="toggle-label">効果音 ON</span>
-        </button>
+      <div class="actions header-actions">
+        <button id="fast-toggle-btn" aria-pressed="false">高速回転</button>
+        <button id="sound-toggle-btn" aria-pressed="true">効果音 ON</button>
+        <button id="share-btn" data-share title="プレイヤー名・カスタムお題を含む設定と結果のURLをコピー"><svg aria-hidden="true"><use href="#i-link"/></svg><span>URL共有</span></button>
       </div>
     </div>
   </header>
 
-  <main class="altar-layout">
-    <!-- Left / Main Stage: Astrolabe Wheel + Result Reveal -->
-    <section class="stage-column" aria-label="ルーレットと選定結果">
-      <div class="wheel-stage">
-        <div class="wheel-ticker-wrap" aria-live="off">
-          <span id="wheel-live-ticker" class="wheel-live-ticker">円環を回し、夜渡りを定めよ</span>
-        </div>
-
-        <div class="wheel-canvas-shell">
-          <canvas
-            id="roulette-canvas"
-            width="480"
-            height="480"
-            role="img"
-            aria-label="ELDEN RING NIGHTREIGN 夜渡りルーレット円環"
-          ></canvas>
-        </div>
-
-        <div class="spin-control-bar">
-          <button type="button" id="spin-btn" class="spin-cta">
-            <span class="spin-cta-frame" aria-hidden="true"></span>
-            <span id="spin-btn-text" class="spin-cta-text">夜渡りを選ぶ</span>
-            <kbd class="spin-kbd" aria-hidden="true">Space</kbd>
-          </button>
-          <p id="status-notice" class="status-notice" role="alert" hidden></p>
-        </div>
+  <main class="container altar-layout">
+    <section class="stage" aria-label="ルーレットと選定結果" id="stage" aria-busy="false">
+      <div id="slots" class="slots" aria-live="polite" hidden></div>
+      <div id="wheel-live-ticker" class="ticker" aria-live="off">円環を回し、夜渡りを定めよ</div>
+      <p id="wheel-count-meta" class="wheel-meta" hidden></p>
+      <div class="wheel-shell">
+        <canvas id="roulette-canvas" width="500" height="500" role="img" aria-label="夜渡りの抽選円環"></canvas>
+      </div>
+      <button id="spin-btn" aria-keyshortcuts="Space" aria-describedby="status-notice">
+        <span class="seal-ornament" aria-hidden="true"></span>
+        <span id="spin-btn-text">夜渡りを選ぶ</span>
+        <kbd aria-hidden="true">Space</kbd>
+        <span class="seal-ornament" aria-hidden="true"></span>
+      </button>
+      <div id="status-notice" role="alert" hidden>
+        <svg aria-hidden="true"><use href="#i-alert"/></svg>
+        <span id="notice-text"></span><button id="fix-btn">候補を設定</button>
       </div>
 
-      <section id="result-section" class="result-panel" aria-live="polite" aria-label="選定された夜渡り">
-        <div class="panel-header">
-          <h2 class="panel-heading">選定された夜渡り</h2>
-          <button type="button" id="copy-result-btn" class="text-action-btn" hidden>
-            結果をコピー
-          </button>
+      <!-- Quiet 1-line strip below wheel after dismissing the full FromSoftware overlay -->
+      <section id="result-section" class="result-strip" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" class="sr-only">選定結果</h2>
+        <div id="result-content" class="result-strip-body" aria-live="polite"></div>
+        <div class="actions result-strip-actions">
+          <button id="open-overlay-btn"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>大きく表示</span></button>
+          <button id="copy-result-btn" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg><span>結果をコピー</span></button>
+          <button id="share-result-btn" data-share hidden title="設定と結果のURLをコピー"><svg aria-hidden="true"><use href="#i-link"/></svg><span>URLを共有</span></button>
         </div>
-        <div id="result-content" class="result-content"></div>
       </section>
     </section>
 
-    <!-- Right Ledger: Expedition Settings, Roster Filter, History -->
-    <aside class="ledger-column" aria-label="出撃設定と候補管理">
-      <!-- Expedition Mode -->
-      <section class="ledger-block">
-        <div class="panel-header">
-          <h2 class="panel-heading">出撃形式</h2>
-        </div>
-
-        <div class="segmented-control" role="group" aria-label="出撃人数">
-          <button type="button" class="seg-btn is-active" data-party-size="1" aria-pressed="true">ソロ (1人)</button>
-          <button type="button" class="seg-btn" data-party-size="2" aria-pressed="false">デュオ (2人)</button>
-          <button type="button" class="seg-btn" data-party-size="3" aria-pressed="false">トリオ (3人)</button>
-        </div>
-
-        <div id="player-names-wrap" class="player-names-wrap" hidden>
-          <div class="player-name-field">
-            <label for="player-name-0">1人目</label>
-            <input id="player-name-0" type="text" maxlength="16" placeholder="夜渡り I" />
+    <aside class="panel ledger" aria-label="出撃設定と候補管理">
+      <div role="tablist" aria-label="出撃メニュー">
+        <button role="tab" id="tab-expedition" aria-selected="true" aria-controls="expedition" tabindex="0"><svg aria-hidden="true"><use href="#i-sword"/></svg>出撃</button>
+        <button role="tab" id="tab-roster" aria-selected="false" aria-controls="roster" tabindex="-1"><svg aria-hidden="true"><use href="#i-star"/></svg>夜渡り</button>
+        <button role="tab" id="tab-history" aria-selected="false" aria-controls="history" tabindex="-1"><svg aria-hidden="true"><use href="#i-history"/></svg>履歴・統計</button>
+      </div>
+      <div role="tabpanel" id="expedition" aria-labelledby="tab-expedition" tabindex="0">
+        <section>
+          <h2>出撃人数</h2>
+          <div class="options" role="group" aria-label="出撃人数">
+            <button data-party-size="1" aria-pressed="true">ソロ <small>1人</small></button>
+            <button data-party-size="2" aria-pressed="false">デュオ <small>2人</small></button>
+            <button data-party-size="3" aria-pressed="false">トリオ <small>3人</small></button>
           </div>
-          <div class="player-name-field">
-            <label for="player-name-1">2人目</label>
-            <input id="player-name-1" type="text" maxlength="16" placeholder="夜渡り II" />
+          <div id="player-names-wrap" hidden>
+            <label>P1<input id="player-name-0" maxlength="16" placeholder="夜渡り I"></label>
+            <label>P2<input id="player-name-1" maxlength="16" placeholder="夜渡り II"></label>
+            <label>P3<input id="player-name-2" maxlength="16" placeholder="夜渡り III"></label>
           </div>
-          <div class="player-name-field">
-            <label for="player-name-2">3人目</label>
-            <input id="player-name-2" type="text" maxlength="16" placeholder="夜渡り III" />
+        </section>
+        <section>
+          <h2>抽選ルール</h2>
+          <label><input type="checkbox" id="opt-avoid-repeat">前回の夜渡りを除外する</label>
+          <p class="note">候補が足りない場合は前回の夜渡りも対象です。</p>
+          <label id="opt-unique-party-wrap"><input type="checkbox" id="opt-unique-party">パーティ内で重複させない</label>
+        </section>
+        <section>
+          <h2><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ（盤面拡張）</button></h2>
+          <p class="switch-hint">ONにするとルーレット項目が「夜渡り × 縛り内容」に増えます。</p>
+          <div id="challenge-options" hidden>
+            <div class="options" role="group" aria-label="縛りプリセット">
+              <button data-challenge-preset="all">全て (10)</button>
+              <button data-challenge-preset="pick3">厳選 (3)</button>
+            </div>
+            <div id="challenges" role="group" aria-label="縛り内容の候補"></div>
+            <form id="add-challenge">
+              <input id="custom-challenge" aria-label="カスタム縛り" placeholder="カスタム縛りを追加（40文字まで）" maxlength="40" required>
+              <button>追加</button>
+            </form>
           </div>
-        </div>
-
-        <div class="rule-checks">
-          <label class="rule-check">
-            <input type="checkbox" id="opt-avoid-repeat" checked />
-            <span>前回選ばれた夜渡りを連続で出さない</span>
-          </label>
-          <label class="rule-check" id="opt-unique-party-wrap" hidden>
-            <input type="checkbox" id="opt-unique-party" checked />
-            <span>パーティ内で夜渡りを重複させない</span>
-          </label>
-        </div>
-      </section>
-
-      <!-- Nightfarer Pool -->
-      <section class="ledger-block">
-        <div class="panel-header">
-          <h2 class="panel-heading">対象の夜渡り</h2>
-          <span id="pool-count" class="panel-counter">10 / 10</span>
-        </div>
-
-        <div class="preset-bar" role="group" aria-label="候補プリセット">
-          <button type="button" class="preset-btn is-active" data-preset="all">全員 (10)</button>
-          <button type="button" class="preset-btn" data-preset="base">本編のみ (8)</button>
-          <button type="button" class="preset-btn" data-preset="initial">初期解放 (6)</button>
-        </div>
-
-        <div id="roster-grid" class="roster-grid" role="group" aria-label="夜渡り候補の選択"></div>
-      </section>
-
-      <!-- Expedition History -->
-      <section class="ledger-block ledger-history">
-        <div class="panel-header">
-          <h2 class="panel-heading">出撃履歴</h2>
-          <div class="panel-header-right">
-            <span id="history-count" class="panel-counter">0件</span>
-            <button type="button" id="clear-history-btn" class="text-action-btn" hidden>消去</button>
+        </section>
+        <section>
+          <h2><button id="target-toggle" class="switch" aria-pressed="false" aria-controls="target-options"><svg aria-hidden="true"><use href="#i-target"/></svg>標的（夜の王）</button></h2>
+          <div id="target-options" hidden>
+            <div class="options" role="group" aria-label="標的プリセット">
+              <button data-target-preset="all">全員 (10)</button>
+              <button data-target-preset="base">本編のみ (8)</button>
+            </div>
+            <div id="targets" role="group" aria-label="標的候補"></div>
           </div>
-        </div>
-        <ol id="history-list" class="history-list"></ol>
-      </section>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="roster" aria-labelledby="tab-roster" tabindex="0" hidden>
+        <section>
+          <div class="row"><h2>対象の夜渡り</h2><span id="pool-count"></span></div>
+          <div class="options" role="group" aria-label="夜渡りプリセット">
+            <button data-preset="all">全員 (10)</button>
+            <button data-preset="base">本編のみ (8)</button>
+            <button data-preset="initial">初期解放 (6)</button>
+          </div>
+          <div class="row weight-info"><small>抽選ルール適用前の確率</small><button id="reset-weights">重みを均等に戻す</button></div>
+          <div id="roster-grid" role="group" aria-label="夜渡り候補と重み"></div>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="history" aria-labelledby="tab-history" tabindex="0" hidden>
+        <section>
+          <div class="row"><h2>選出回数</h2><small>直近30件の編成から集計</small></div>
+          <ol id="stats"></ol>
+        </section>
+        <section>
+          <div class="row"><h2>出撃履歴 <small id="history-count"></small></h2><button id="clear-history-btn" hidden>消去</button></div>
+          <ol id="history-list"></ol>
+        </section>
+      </div>
+      <p id="storage-warning" role="alert" hidden>保存できませんでした。ブラウザの保存設定や空き容量を確認してください。</p>
     </aside>
   </main>
+
+  <!-- FromSoftware Ceremonial Full-Width Result Overlay over Roulette -->
+  <div id="result-overlay" class="fromsoft-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden>
+    <div class="fromsoft-backdrop" data-close-overlay></div>
+    <div class="fromsoft-banner">
+      <div class="banner-rule banner-rule-top" aria-hidden="true"><span></span></div>
+      <div id="overlay-watermark" class="banner-watermark" aria-hidden="true"></div>
+      <div class="banner-inner">
+        <h2 id="overlay-title" class="sr-only">選定結果</h2>
+        <p id="overlay-inscription" class="banner-inscription" lang="en">NIGHTFARER CHOSEN</p>
+        <div id="overlay-body" class="banner-body"></div>
+        <div class="banner-actions">
+          <button id="overlay-spin-btn" class="seal-btn-inline">
+            <span class="seal-ornament" aria-hidden="true"></span>
+            <span>もう一度回す</span>
+            <span class="seal-ornament" aria-hidden="true"></span>
+          </button>
+          <button id="overlay-copy-btn"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>結果をコピー</span></button>
+          <button id="overlay-share-btn" data-share><svg aria-hidden="true"><use href="#i-link"/></svg><span>URL共有</span></button>
+          <button id="overlay-close-btn" data-close-overlay><svg aria-hidden="true"><use href="#i-close"/></svg><span>閉じる</span></button>
+        </div>
+      </div>
+      <div class="banner-rule banner-rule-bottom" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>非公式ファンツール — ゲーム本編の名称・商標・権利は各権利者に帰属します。</p>
+      <p class="footer-credits">外部画像不使用（Canvas・自作SVG描画） ／ フォント：Google Fonts（Cinzel・Shippori Mincho・Noto Sans JP — SIL OFL 1.1）</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" hidden></div>
 </body>
 </html>
