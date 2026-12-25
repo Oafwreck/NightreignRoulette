@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELDEN RING NIGHTREIGN — 夜渡りルーレット</title>
+  <meta name="description" content="ELDEN RING NIGHTREIGN（エルデンリング ナイトレイン）で使用するキャラクター（夜渡り）を毎回ランダムに選ぶルーレットサイト。ソロ・デュオ・トリオ出撃やDLCキャラ対応。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/characters.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/wheel.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="night-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <h1 class="brand-title">
+          <span class="brand-latin">ELDEN RING NIGHTREIGN</span>
+          <span class="brand-ja">夜渡り選定の円環</span>
+        </h1>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="fast-toggle-btn" class="ghost-toggle" aria-pressed="false">
+          <span class="toggle-dot" aria-hidden="true"></span>
+          <span class="toggle-label">高速回転</span>
+        </button>
+        <button type="button" id="sound-toggle-btn" class="ghost-toggle is-active" aria-pressed="true">
+          <span class="toggle-dot" aria-hidden="true"></span>
+          <span class="toggle-label">効果音 ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="altar-layout">
+    <!-- Left / Main Stage: Astrolabe Wheel + Result Reveal -->
+    <section class="stage-column" aria-label="ルーレットと選定結果">
+      <div class="wheel-stage">
+        <div class="wheel-ticker-wrap" aria-live="off">
+          <span id="wheel-live-ticker" class="wheel-live-ticker">円環を回し、夜渡りを定めよ</span>
+        </div>
+
+        <div class="wheel-canvas-shell">
+          <canvas
+            id="roulette-canvas"
+            width="480"
+            height="480"
+            role="img"
+            aria-label="ELDEN RING NIGHTREIGN 夜渡りルーレット円環"
+          ></canvas>
+        </div>
+
+        <div class="spin-control-bar">
+          <button type="button" id="spin-btn" class="spin-cta">
+            <span class="spin-cta-frame" aria-hidden="true"></span>
+            <span id="spin-btn-text" class="spin-cta-text">夜渡りを選ぶ</span>
+            <kbd class="spin-kbd" aria-hidden="true">Space</kbd>
+          </button>
+          <p id="status-notice" class="status-notice" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <section id="result-section" class="result-panel" aria-live="polite" aria-label="選定された夜渡り">
+        <div class="panel-header">
+          <h2 class="panel-heading">選定された夜渡り</h2>
+          <button type="button" id="copy-result-btn" class="text-action-btn" hidden>
+            結果をコピー
+          </button>
+        </div>
+        <div id="result-content" class="result-content"></div>
+      </section>
+    </section>
+
+    <!-- Right Ledger: Expedition Settings, Roster Filter, History -->
+    <aside class="ledger-column" aria-label="出撃設定と候補管理">
+      <!-- Expedition Mode -->
+      <section class="ledger-block">
+        <div class="panel-header">
+          <h2 class="panel-heading">出撃形式</h2>
+        </div>
+
+        <div class="segmented-control" role="group" aria-label="出撃人数">
+          <button type="button" class="seg-btn is-active" data-party-size="1" aria-pressed="true">ソロ (1人)</button>
+          <button type="button" class="seg-btn" data-party-size="2" aria-pressed="false">デュオ (2人)</button>
+          <button type="button" class="seg-btn" data-party-size="3" aria-pressed="false">トリオ (3人)</button>
+        </div>
+
+        <div id="player-names-wrap" class="player-names-wrap" hidden>
+          <div class="player-name-field">
+            <label for="player-name-0">1人目</label>
+            <input id="player-name-0" type="text" maxlength="16" placeholder="夜渡り I" />
+          </div>
+          <div class="player-name-field">
+            <label for="player-name-1">2人目</label>
+            <input id="player-name-1" type="text" maxlength="16" placeholder="夜渡り II" />
+          </div>
+          <div class="player-name-field">
+            <label for="player-name-2">3人目</label>
+            <input id="player-name-2" type="text" maxlength="16" placeholder="夜渡り III" />
+          </div>
+        </div>
+
+        <div class="rule-checks">
+          <label class="rule-check">
+            <input type="checkbox" id="opt-avoid-repeat" checked />
+            <span>前回選ばれた夜渡りを連続で出さない</span>
+          </label>
+          <label class="rule-check" id="opt-unique-party-wrap" hidden>
+            <input type="checkbox" id="opt-unique-party" checked />
+            <span>パーティ内で夜渡りを重複させない</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Nightfarer Pool -->
+      <section class="ledger-block">
+        <div class="panel-header">
+          <h2 class="panel-heading">対象の夜渡り</h2>
+          <span id="pool-count" class="panel-counter">10 / 10</span>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="候補プリセット">
+          <button type="button" class="preset-btn is-active" data-preset="all">全員 (10)</button>
+          <button type="button" class="preset-btn" data-preset="base">本編のみ (8)</button>
+          <button type="button" class="preset-btn" data-preset="initial">初期解放 (6)</button>
+        </div>
+
+        <div id="roster-grid" class="roster-grid" role="group" aria-label="夜渡り候補の選択"></div>
+      </section>
+
+      <!-- Expedition History -->
+      <section class="ledger-block ledger-history">
+        <div class="panel-header">
+          <h2 class="panel-heading">出撃履歴</h2>
+          <div class="panel-header-right">
+            <span id="history-count" class="panel-counter">0件</span>
+            <button type="button" id="clear-history-btn" class="text-action-btn" hidden>消去</button>
+          </div>
+        </div>
+        <ol id="history-list" class="history-list"></ol>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
