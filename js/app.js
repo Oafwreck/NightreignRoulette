@@ -142,16 +142,24 @@
 
     const meta = $('wheel-count-meta');
     if (state.challengeEnabled && pool.length && vows.length) {
-      meta.textContent = `盤面項目：${pool.length}夜渡り × ${vows.length}縛り ＝ ${entries.length}項目`;
+      meta.textContent = state.wheelSplit > 1
+        ? `盤面項目：${pool.length}夜渡り × ${vows.length}縛り（細分化シャッフル）＝ ${entries.length}項目`
+        : `盤面項目：${pool.length}夜渡り × ${vows.length}縛り ＝ ${entries.length}項目`;
+      meta.hidden = false;
+    } else if (state.wheelSplit > 1 && pool.length) {
+      meta.textContent = `盤面項目：${pool.length}夜渡り × ${state.wheelSplit}分割シャッフル ＝ ${entries.length}項目`;
       meta.hidden = false;
     } else {
       meta.hidden = true;
     }
 
     const last = state.result?.members.at(-1);
-    const selectedEntryId = last
-      ? S.entryId(last.charId, state.challengeEnabled ? last.challenge?.id || null : null)
-      : null;
+    const prevHighlightValid = wheel.highlightedId && entries.some(e => e.id === wheel.highlightedId && e.charId === last?.charId);
+    const selectedEntryId = prevHighlightValid
+      ? wheel.highlightedId
+      : last
+        ? S.entryId(last.charId, state.challengeEnabled ? last.challenge?.id || null : null)
+        : null;
     wheel.setItems(entries, selectedEntryId);
     ticker.textContent = last ? describeMember(last, state.partySize) : '円環を回し、夜渡りを定めよ';
     $('roulette-canvas').setAttribute('aria-label', entries.length
@@ -169,6 +177,8 @@
     $('sound-toggle-btn').textContent = state.soundEnabled ? '効果音 ON' : '効果音 OFF';
     pressed($('fast-toggle-btn'), state.fastSpin);
     all('[data-party-size]').forEach(b => pressed(b, Number(b.dataset.partySize) === state.partySize));
+    all('[data-wheel-split]').forEach(b => pressed(b, Number(b.dataset.wheelSplit) === state.wheelSplit));
+    $('shuffle-wheel-btn').hidden = state.wheelSplit <= 1;
     $('player-names-wrap').hidden = state.partySize === 1;
     players.forEach((input, i) => {
       input.parentElement.hidden = i >= state.partySize;
@@ -391,7 +401,14 @@
     const d = button.dataset;
     let rebuildWheel = false;
     if (d.partySize) state.partySize = Number(d.partySize);
-    else if (d.targetPreset) state.targetIds = [...targetPresets[d.targetPreset]];
+    else if (d.wheelSplit) {
+      state.wheelSplit = Number(d.wheelSplit);
+      if (state.wheelSplit > 1) state.shuffleSeed = S.nextSeed();
+      rebuildWheel = true;
+    } else if (button === $('shuffle-wheel-btn')) {
+      state.shuffleSeed = S.nextSeed();
+      rebuildWheel = true;
+    } else if (d.targetPreset) state.targetIds = [...targetPresets[d.targetPreset]];
     else if (d.target) toggle(state.targetIds, d.target);
     else if (d.challengePreset) {
       state.challengeIds = [...challengePresets[d.challengePreset]];
@@ -494,7 +511,8 @@
       for (let i = 0; i < next.partySize; i++) {
         if (part !== 'all' && part !== i) continue;
         renderSlots(members, i);
-        const targetEntryId = S.entryId(
+        const targetEntryId = S.pickEntryForDraw(
+          wheel.items,
           next.members[i].charId,
           state.challengeEnabled ? next.members[i].challenge?.id || null : null
         );

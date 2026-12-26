@@ -133,6 +133,18 @@
           <label id="opt-unique-party-wrap"><input type="checkbox" id="opt-unique-party">パーティ内で重複させない</label>
         </section>
         <section>
+          <div class="row">
+            <h2>盤面細分化シャッフル</h2>
+            <button id="shuffle-wheel-btn" class="compact-action" hidden><svg aria-hidden="true"><use href="#i-roll"/></svg>再シャッフル</button>
+          </div>
+          <div class="options" role="group" aria-label="盤面分割数">
+            <button data-wheel-split="1" aria-pressed="false">通常 <small>×1</small></button>
+            <button data-wheel-split="2" aria-pressed="false">2分割 <small>×2</small></button>
+            <button data-wheel-split="4" aria-pressed="true">4分割 <small>×4</small></button>
+          </div>
+          <p class="switch-hint">出目を細分化してバラバラに配置し、終盤の予想を防ぎます。</p>
+        </section>
+        <section>
           <h2><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ（盤面拡張）</button></h2>
           <p class="switch-hint">ONにするとルーレット項目が「夜渡り × 縛り内容」に増えます。</p>
           <div id="challenge-options" hidden>

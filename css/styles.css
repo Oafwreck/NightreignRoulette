@@ -238,10 +238,22 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; flex: none; accent-
 
 .actions button,
 .weight-info button,
+.compact-action,
 #clear-history-btn,
 [data-reroll] {
   font-size: 12px;
   color: var(--grace-gold-bright);
+}
+
+.compact-action {
+  min-height: 28px;
+  padding: 3px 9px;
+  gap: 5px;
+}
+
+.compact-action svg {
+  width: 13px;
+  height: 13px;
 }
 
 /* ==========================================================================

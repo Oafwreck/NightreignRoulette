@@ -1,7 +1,7 @@
 /* ==========================================================================
    Nightfarer Astrolabe Roulette Wheel (Canvas 2D, High-DPI)
-   Supports both standard Nightfarer slices (N<=10) and dense
-   Nightfarer x Challenge Cartesian wheels (N up to 120+).
+   Supports standard Nightfarer slices, split & shuffled slices (x2 / x4),
+   and dense Nightfarer x Challenge Cartesian wheels (N up to 120+).
    ========================================================================== */
 
 (function () {
@@ -306,16 +306,18 @@
       });
       ctx.restore();
 
-      // 3. Rotating Sectors (Standard or Cartesian Nightfarer x Challenge)
+      // 3. Rotating Sectors (Standard, Split & Shuffled, or Cartesian Nightfarer x Challenge)
       const n = this.items.length;
       if (n === 0) {
         this.drawEmptyWheel(ctx, cx, cy, wheelR);
       } else {
         const activeIdx = this.getCurrentIndex();
         const isCartesian = Boolean(this.items[0]?.challenge);
-        const isDense = n > 36;
+        const isShuffled = Boolean(this.items[0]?.shuffled);
+        const isGroupedDense = isCartesian && !isShuffled && n > 36;
+        const isFineWedge = n > 50;
 
-        // Track contiguous character groups for dense Cartesian overlays
+        // Track contiguous character groups ONLY for unshuffled grouped Cartesian wheels
         const groups = [];
         for (let i = 0; i < n; i++) {
           const item = this.items[i];
@@ -326,7 +328,7 @@
           const isWinner = !this.isSpinning && this.highlightedId === item.id;
           const isUnderPointer = this.isSpinning && i === activeIdx;
 
-          if (isCartesian) {
+          if (isGroupedDense) {
             const lastGroup = groups.at(-1);
             if (lastGroup && lastGroup.charId === item.charId) {
               lastGroup.endA = endA;
@@ -342,31 +344,30 @@
           ctx.arc(cx, cy, wheelR, startA, endA);
           ctx.closePath();
 
-          // Alternate subtle depth per challenge sub-slice so every single pair is visibly distinct
-          const subShift = isCartesian && item.challengeIndex % 2 === 1 ? 0.22 : 0;
+          const subShift = isCartesian && !isShuffled && item.challengeIndex % 2 === 1 ? 0.22 : 0;
           const baseColor = subShift ? this.darkenHex(item.sliceColor, subShift) : item.sliceColor;
 
           const sliceGrad = ctx.createRadialGradient(cx, cy, innerHubR * 0.85, cx, cy, wheelR);
           sliceGrad.addColorStop(0, '#070a10');
-          sliceGrad.addColorStop(0.28, this.darkenHex(baseColor, 0.28));
+          sliceGrad.addColorStop(0.28, this.darkenHex(baseColor, 0.26));
           sliceGrad.addColorStop(0.72, baseColor);
-          sliceGrad.addColorStop(1, this.darkenHex(baseColor, 0.42));
+          sliceGrad.addColorStop(1, this.darkenHex(baseColor, 0.4));
           ctx.fillStyle = sliceGrad;
           ctx.fill();
 
-          if (!isDense) {
-            ctx.strokeStyle = 'rgba(235, 210, 155, 0.075)';
-            ctx.lineWidth = 0.8;
+          if (!isFineWedge) {
+            ctx.strokeStyle = 'rgba(235, 210, 155, 0.065)';
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
-            ctx.arc(cx, cy, wheelR * 0.64, startA + 0.012, endA - 0.012);
+            ctx.arc(cx, cy, wheelR * 0.64, startA + 0.008, endA - 0.008);
             ctx.stroke();
           }
 
           if (isWinner) {
             const winGrad = ctx.createRadialGradient(cx, cy, innerHubR, cx, cy, wheelR);
-            winGrad.addColorStop(0, `rgba(234, 210, 156, ${0.28 + this.revealFlash * 0.3})`);
-            winGrad.addColorStop(0.76, `rgba(234, 210, 156, ${0.42 + this.revealFlash * 0.34})`);
-            winGrad.addColorStop(1, `rgba(255, 245, 214, ${0.32 + this.revealFlash * 0.28})`);
+            winGrad.addColorStop(0, `rgba(234, 210, 156, ${0.3 + this.revealFlash * 0.3})`);
+            winGrad.addColorStop(0.76, `rgba(234, 210, 156, ${0.46 + this.revealFlash * 0.34})`);
+            winGrad.addColorStop(1, `rgba(255, 245, 214, ${0.34 + this.revealFlash * 0.28})`);
             ctx.fillStyle = winGrad;
             ctx.beginPath();
             ctx.moveTo(cx, cy);
@@ -374,7 +375,7 @@
             ctx.closePath();
             ctx.fill();
           } else if (isUnderPointer) {
-            ctx.fillStyle = isDense ? 'rgba(235, 210, 155, 0.28)' : 'rgba(235, 210, 155, 0.12)';
+            ctx.fillStyle = n > 24 ? 'rgba(235, 210, 155, 0.24)' : 'rgba(235, 210, 155, 0.12)';
             ctx.beginPath();
             ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, wheelR, startA, endA);
@@ -382,14 +383,14 @@
             ctx.fill();
           }
 
-          // Sector divider lines (crisp micro-filigree on dense wheels, 3D beveled brass on normal)
-          const isGroupBoundary = !isCartesian || item.challengeIndex === 0;
-          if (!isDense) {
+          // Sector divider lines
+          const isStrongDivider = !isCartesian || isShuffled || item.challengeIndex === 0;
+          if (!isFineWedge) {
             ctx.beginPath();
             ctx.moveTo(cx, cy);
             ctx.lineTo(cx + Math.cos(startA) * wheelR, cy + Math.sin(startA) * wheelR);
-            ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-            ctx.lineWidth = isGroupBoundary ? 2.4 : 1.3;
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.52)';
+            ctx.lineWidth = n > 24 ? 1.5 : 2.3;
             ctx.stroke();
           }
 
@@ -398,15 +399,16 @@
           ctx.lineTo(cx + Math.cos(startA) * wheelR, cy + Math.sin(startA) * wheelR);
           ctx.strokeStyle = isWinner
             ? 'rgba(255, 240, 196, 0.96)'
-            : isGroupBoundary
-              ? 'rgba(206, 170, 102, 0.48)'
+            : isStrongDivider
+              ? (isFineWedge ? 'rgba(206, 170, 102, 0.22)' : 'rgba(206, 170, 102, 0.42)')
               : 'rgba(206, 170, 102, 0.16)';
-          ctx.lineWidth = isWinner ? 1.6 : isGroupBoundary ? 1.1 : 0.6;
+          ctx.lineWidth = isWinner ? 1.6 : isFineWedge ? 0.65 : (n > 24 ? 0.85 : 1.1);
           ctx.stroke();
 
           // Outer enamel accent arc
+          const arcPad = isFineWedge ? 0.002 : (n > 24 ? 0.006 : 0.015);
           ctx.beginPath();
-          ctx.arc(cx, cy, wheelR - 3.5, startA + (isDense ? 0.002 : 0.015), endA - (isDense ? 0.002 : 0.015));
+          ctx.arc(cx, cy, wheelR - 3.5, startA + arcPad, endA - arcPad);
           if (isWinner) {
             ctx.shadowColor = item.sliceAccent;
             ctx.shadowBlur = 14;
@@ -416,20 +418,20 @@
             ctx.shadowColor = '#ead29c';
           }
           ctx.strokeStyle = isWinner ? '#fff1c7' : item.sliceAccent;
-          ctx.globalAlpha = isWinner ? 0.98 : isCartesian && item.challengeIndex % 2 === 1 ? 0.38 : 0.62;
-          ctx.lineWidth = isWinner ? 3.4 : 2.2;
+          ctx.globalAlpha = isWinner ? 0.98 : (isCartesian && !isShuffled && item.challengeIndex % 2 === 1 ? 0.38 : 0.68);
+          ctx.lineWidth = isWinner ? 3.4 : (n > 24 ? 2.6 : 2.2);
           ctx.stroke();
           ctx.globalAlpha = 1;
           ctx.shadowBlur = 0;
 
           // Adaptive per-sector typography & emblems
-          const arcPx = sliceAngle * (wheelR * 0.72);
-          if (!isDense && arcPx >= 11.5) {
+          const arcPx = sliceAngle * (wheelR * 0.78);
+          if (!isGroupedDense && arcPx >= 10) {
             ctx.translate(cx, cy);
             ctx.rotate(midA);
 
-            if (!isCartesian) {
-              // Standard Nightfarer-only mode (N <= 10)
+            if (!isCartesian && arcPx >= 36) {
+              // Wide Nightfarer slice (e.g. N <= 14): full emblem + Ja + En + weight badge
               const emblemRadius = wheelR * (item.weight > 1 ? 0.74 : 0.815);
               const emblemSize = Math.min(14.5, wheelR * 0.072, sliceAngle * emblemRadius * 0.36);
               ctx.save();
@@ -466,12 +468,31 @@
                 ctx.fillText(item.nameEn, textX, 9.5, maxWidth);
               }
               ctx.shadowBlur = 0;
-            } else if (arcPx >= 30) {
-              // Wide Cartesian slice (e.g. 1..15 slices): 2-line Character + Challenge
+            } else if (!isCartesian) {
+              // Compact split & shuffled Nightfarer slice (e.g. 20 or 40 slices): crisp single-line Name (+ subtle xN)
+              const hasWeight = item.weight > 1 && arcPx >= 17;
+              const textX = wheelR * (hasWeight ? 0.83 : 0.90);
+              const maxWidth = textX - innerHubR - 10;
+              const fontSize = Math.min(13, Math.max(8.5, arcPx * 0.48));
+              ctx.textAlign = 'right';
+              ctx.textBaseline = 'middle';
+              ctx.font = `600 ${fontSize}px "Shippori Mincho", "Yu Mincho", Georgia, serif`;
+              ctx.fillStyle = isWinner ? '#fff8e6' : '#f1e8d6';
+              ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+              ctx.shadowBlur = 3;
+              ctx.fillText(item.nameJa, textX, 0, maxWidth);
+              if (hasWeight) {
+                ctx.font = '600 9px "Cinzel", sans-serif';
+                ctx.fillStyle = '#ead29c';
+                ctx.fillText('×' + item.weight, wheelR * 0.925, 0);
+              }
+              ctx.shadowBlur = 0;
+            } else if (arcPx >= 32) {
+              // Wide Cartesian slice: 2-line Character + Challenge
               const textX = wheelR * 0.88;
               const maxWidth = textX - innerHubR - 12;
-              const nameSize = Math.min(13.5, Math.max(10, arcPx * 0.28));
-              const vowSize = Math.min(10.5, Math.max(8.5, arcPx * 0.21));
+              const nameSize = Math.min(13.5, Math.max(10, arcPx * 0.27));
+              const vowSize = Math.min(10.5, Math.max(8.5, arcPx * 0.2));
               ctx.textAlign = 'right';
               ctx.textBaseline = 'middle';
               ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
@@ -486,10 +507,10 @@
               ctx.fillText(truncateLabel(ctx, item.challenge.name, maxWidth), textX, nameSize * 0.62);
               ctx.shadowBlur = 0;
             } else {
-              // Medium Cartesian slice (e.g. 16..36 slices): single compact line "追跡者｜初期武器…"
+              // Medium Cartesian slice (e.g. 16..50 slices): single compact line "追跡者｜初期武器…"
               const textX = wheelR * 0.91;
               const maxWidth = textX - innerHubR - 10;
-              const fontSize = Math.min(10.5, Math.max(8, arcPx * 0.56));
+              const fontSize = Math.min(10.5, Math.max(7.5, arcPx * 0.5));
               ctx.textAlign = 'right';
               ctx.textBaseline = 'middle';
               ctx.font = `500 ${fontSize}px "Noto Sans JP", sans-serif`;
@@ -505,9 +526,8 @@
           ctx.restore();
         }
 
-        // Dense Cartesian wheel (N > 36, e.g. 10x10 = 100): draw clean Character group crests & names
-        // over each character's contiguous arc so the wheel stays legible AND shows all N subdivisions.
-        if (isDense && groups.length > 0) {
+        // Dense unshuffled Cartesian wheel (N > 36, e.g. 10x10 = 100): draw Character group titles
+        if (isGroupedDense && groups.length > 0) {
           for (const g of groups) {
             const gSpan = g.endA - g.startA;
             const gMid = g.startA + gSpan / 2;
@@ -518,7 +538,6 @@
             ctx.translate(cx, cy);
             ctx.rotate(gMid);
 
-            // Subtle dark halo pill behind group title for crisp legibility over fine wedges
             const textX = wheelR * 0.84;
             const maxWidth = textX - innerHubR - 14;
             const fontSize = Math.min(14, Math.max(9.5, gArcPx * 0.34));
@@ -538,17 +557,27 @@
           }
         }
 
-        // Rim brass pins (at group boundaries when dense so pins stay refined)
-        const pinAngles = isDense ? groups.map(g => g.startA) : Array.from({ length: n }, (_, i) => this.rotation + this.cumulativeAngles[i]);
+        // Rim brass pins (skip overcrowding when > 48 wedges)
+        let pinAngles;
+        if (isGroupedDense) {
+          pinAngles = groups.map(g => g.startA);
+        } else if (n > 48) {
+          const step = Math.ceil(n / 36);
+          pinAngles = [];
+          for (let i = 0; i < n; i += step) pinAngles.push(this.rotation + this.cumulativeAngles[i]);
+        } else {
+          pinAngles = Array.from({ length: n }, (_, i) => this.rotation + this.cumulativeAngles[i]);
+        }
+        const pinR = n > 24 ? 2.1 : 2.7;
         for (const a of pinAngles) {
           const px = cx + Math.cos(a) * (wheelR - 0.5);
           const py = cy + Math.sin(a) * (wheelR - 0.5);
           ctx.beginPath();
-          ctx.arc(px, py, 2.7, 0, TWO_PI);
+          ctx.arc(px, py, pinR, 0, TWO_PI);
           ctx.fillStyle = '#e4c47e';
           ctx.fill();
           ctx.strokeStyle = '#080b11';
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 0.9;
           ctx.stroke();
         }
       }

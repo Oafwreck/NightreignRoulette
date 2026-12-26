@@ -10,6 +10,7 @@
   const names = ['夜渡り I', '夜渡り II', '夜渡り III'];
   const key = 'nr_roulette_state_v2';
   const oldKey = 'nr_roulette_state_v1';
+  const DEFAULT_SEED = 0x5a17c3;
   const TAU = Math.PI * 2;
   const POINTER_ANGLE = -Math.PI / 2;
   const normalizeAngle = angle => ((angle % TAU) + TAU) % TAU;
@@ -17,6 +18,26 @@
   function random() {
     if (!globalThis.crypto?.getRandomValues) return Math.random();
     return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  }
+
+  function nextSeed() {
+    return Math.max(1, Math.floor(random() * 0x7fffffff));
+  }
+
+  function seededRng(seed) {
+    let s = (seed >>> 0) || DEFAULT_SEED;
+    return () => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function shuffleInPlace(arr, rng) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
   }
 
   function cumulativeAngles(items) {
@@ -49,6 +70,7 @@
     return {
       enabledIds: [...charIds], weights: Object.fromEntries(charIds.map(id => [id, 1])),
       partySize: 1, avoidRepeat: true, uniqueInParty: true, soundEnabled: true, fastSpin: false,
+      wheelSplit: 4, shuffleSeed: DEFAULT_SEED,
       playerNames: [...names], targetEnabled: false, targetIds: [...targetIds],
       challengeEnabled: false, challengeIds: [...presetIds], customChallenges: [],
       lastResultIds: [], result: null, history: []
@@ -112,6 +134,10 @@
       if (typeof raw[field] === 'boolean') state[field] = raw[field];
     }
     if ([1, 2, 3].includes(raw.partySize)) state.partySize = raw.partySize;
+    if ([1, 2, 4].includes(raw.wheelSplit)) state.wheelSplit = raw.wheelSplit;
+    if (Number.isInteger(raw.shuffleSeed) && raw.shuffleSeed >= 1 && raw.shuffleSeed <= 0x7fffffff) {
+      state.shuffleSeed = raw.shuffleSeed;
+    }
     if (Array.isArray(raw.playerNames)) state.playerNames = names.map((fallback, i) =>
       typeof raw.playerNames[i] === 'string' ? cleanText(raw.playerNames[i], 16) : fallback);
     if (Array.isArray(raw.customChallenges)) {
@@ -211,44 +237,163 @@
     return [...challenges, ...state.customChallenges].filter(c => state.challengeIds.includes(c.id));
   }
 
-  function entryId(charId, challengeId = null) {
-    return challengeId ? `${charId}::${challengeId}` : charId;
+  function entryId(charId, challengeId = null, copyIndex = 0) {
+    const base = challengeId ? `${charId}::${challengeId}` : charId;
+    return copyIndex > 0 ? `${base}#${copyIndex}` : base;
   }
 
   /**
-   * Build the exact wheel sector items:
-   * - Challenge OFF: enabled Nightfarers (N <= 10)
-   * - Challenge ON: Cartesian product Nightfarers × enabled Challenges (N = chars × challenges)
+   * Stratified circular anti-adjacent shuffle:
+   * Distributes each character evenly across all quadrants and guarantees no two
+   * adjacent sectors (including wrap-around from last to first) share a charId
+   * whenever >= 2 distinct characters are enabled.
+   */
+  function arrangeRounds(rounds, rng) {
+    const out = [];
+    for (let r = 0; r < rounds.length; r++) {
+      const block = shuffleInPlace([...rounds[r]], rng);
+      if (out.length > 0 && block.length >= 2) {
+        const prevChar = out.at(-1).charId;
+        if (block[0].charId === prevChar) {
+          const swapIdx = block.findIndex((item, idx) => idx > 0 && item.charId !== prevChar);
+          if (swapIdx > 0) [block[0], block[swapIdx]] = [block[swapIdx], block[0]];
+        }
+      }
+      if (r === rounds.length - 1 && out.length > 0 && block.length >= 2) {
+        const firstChar = out[0].charId;
+        const prevChar = out.at(-1).charId;
+        if (block.at(-1).charId === firstChar) {
+          // Pick an interior swap (or index 0 if safe) so neither boundary collides
+          let swapIdx = block.findIndex((item, idx) =>
+            idx > 0 && idx < block.length - 1 && item.charId !== firstChar
+          );
+          if (swapIdx < 0 && block[0].charId !== firstChar && block.at(-1).charId !== prevChar) {
+            swapIdx = 0;
+          }
+          if (swapIdx >= 0) {
+            const last = block.length - 1;
+            [block[last], block[swapIdx]] = [block[swapIdx], block[last]];
+          }
+        }
+      }
+      out.push(...block);
+    }
+    return out;
+  }
+
+  /**
+   * Build exact wheel sector entries:
+   * - Challenge OFF + split=1: enabled Nightfarers in roster order
+   * - Challenge OFF + split=2|4: each Nightfarer split into 2 or 4 pieces,
+   *   scattered around the wheel with anti-adjacent circular shuffle
+   * - Challenge ON + split=1: Cartesian Nightfarers x Challenges (grouped)
+   * - Challenge ON + split=2|4: Cartesian pairs expanded (capped at <= 120 sectors)
+   *   and scattered around the wheel with anti-adjacent circular shuffle
    */
   function wheelEntries(state) {
     const pool = enabled(state);
+    if (!pool.length) return [];
+    const split = [1, 2, 4].includes(state.wheelSplit) ? state.wheelSplit : 1;
+    const rng = seededRng(state.shuffleSeed);
+
     if (!state.challengeEnabled) {
-      return pool.map(c => ({
-        ...c,
-        entryId: c.id,
-        charId: c.id,
-        challenge: null,
-        challengeIndex: 0,
-        challengeCount: 1
-      }));
+      if (split === 1) {
+        return pool.map(c => ({
+          ...c,
+          id: entryId(c.id),
+          entryId: entryId(c.id),
+          charId: c.id,
+          copyIndex: 0,
+          splitCount: 1,
+          shuffled: false,
+          challenge: null,
+          challengeIndex: 0,
+          challengeCount: 1
+        }));
+      }
+      const rounds = Array.from({ length: split }, (_, copy) =>
+        pool.map(c => ({
+          ...c,
+          id: entryId(c.id, null, copy),
+          entryId: entryId(c.id, null, copy),
+          charId: c.id,
+          copyIndex: copy,
+          splitCount: split,
+          shuffled: true,
+          challenge: null,
+          challengeIndex: 0,
+          challengeCount: 1
+        }))
+      );
+      return arrangeRounds(rounds, rng);
     }
+
     const vows = activeChallenges(state);
     if (!vows.length) return [];
-    const entries = [];
-    for (const c of pool) {
-      vows.forEach((vow, idx) => {
-        entries.push({
+
+    if (split === 1) {
+      const entries = [];
+      for (const c of pool) {
+        vows.forEach((vow, idx) => {
+          entries.push({
+            ...c,
+            id: entryId(c.id, vow.id),
+            entryId: entryId(c.id, vow.id),
+            charId: c.id,
+            copyIndex: 0,
+            splitCount: 1,
+            shuffled: false,
+            challenge: { id: vow.id, name: vow.name, detail: vow.detail || '' },
+            challengeIndex: idx,
+            challengeCount: vows.length
+          });
+        });
+      }
+      return entries;
+    }
+
+    // Challenge ON + Split/Shuffle: cap total sectors cleanly at <= 120 while preserving exact equal ratios
+    const repeat = Math.max(1, Math.min(split, Math.floor(120 / (pool.length * vows.length))));
+    const totalRounds = vows.length * repeat;
+    // Shuffle each character's vow sequence independently so quadrants vary unpredictably
+    const perCharVows = pool.map(() => {
+      const seq = [];
+      for (let rep = 0; rep < repeat; rep++) {
+        vows.forEach((vow, idx) => seq.push({ vow, idx, rep }));
+      }
+      return shuffleInPlace(seq, rng);
+    });
+
+    const rounds = Array.from({ length: totalRounds }, (_, r) =>
+      pool.map((c, ci) => {
+        const { vow, idx, rep } = perCharVows[ci][r];
+        return {
           ...c,
-          id: entryId(c.id, vow.id),
-          entryId: entryId(c.id, vow.id),
+          id: entryId(c.id, vow.id, rep),
+          entryId: entryId(c.id, vow.id, rep),
           charId: c.id,
+          copyIndex: rep,
+          splitCount: repeat,
+          shuffled: true,
           challenge: { id: vow.id, name: vow.name, detail: vow.detail || '' },
           challengeIndex: idx,
           challengeCount: vows.length
-        });
-      });
-    }
-    return entries;
+        };
+      })
+    );
+    return arrangeRounds(rounds, rng);
+  }
+
+  /**
+   * Pick one concrete wheel entry ID matching a drawn { charId, challenge }.
+   * When split > 1, uniformly selects among all scattered copies on the wheel.
+   */
+  function pickEntryForDraw(entries, charId, challengeId = null, rng = random) {
+    const matches = entries.filter(e =>
+      e.charId === charId && (challengeId ? e.challenge?.id === challengeId : !e.challenge)
+    );
+    if (!matches.length) return null;
+    return matches[Math.floor(rng() * matches.length)].id;
   }
 
   function validation(state) {
@@ -319,9 +464,9 @@
 
   const api = {
     defaults, load, save, normalize, reconcile, playerName, encode, decode,
-    enabled, activeChallenges, entryId, wheelEntries, validation,
-    eligible, draw, commit, pick, random, cumulativeAngles, currentIndex,
-    landingAngle, normalizeAngle, POINTER_ANGLE
+    enabled, activeChallenges, entryId, wheelEntries, pickEntryForDraw, nextSeed,
+    validation, eligible, draw, commit, pick, random, cumulativeAngles,
+    currentIndex, landingAngle, normalizeAngle, POINTER_ANGLE
   };
   if (node) module.exports = api;
   else window.NR_STATE = api;

@@ -174,7 +174,8 @@ test('破損・悪意あるURL・既知外IDの拒否', () => {
   for (const invalid of [null, '#s=', 'x', '#s=%xx', '#s=1', '#s=_w', '#s=' + 'a'.repeat(70000),
     hash({ v: 3 }), hash({ enabledIds: ['unknown'] }), hash({ targetIds: ['__proto__'] }),
     hash({ challengeIds: [injected] }), hash({ playerNames: ['x'.repeat(17), '', ''] }),
-    hash({ weights: { wylder: 99 } }), hash({ history: [] }), hash({ result: { members: [null] } }),
+    hash({ weights: { wylder: 99 } }), hash({ wheelSplit: 3 }), hash({ shuffleSeed: -1 }),
+    hash({ history: [] }), hash({ result: { members: [null] } }),
     hash({ customChallenges: [{ id: injected, name: injected }] }), hash({ ['__proto__']: { polluted: true } })]) {
     assert.equal(S.decode(invalid), null);
   }
@@ -235,13 +236,65 @@ test('DOM ID、ARIAタブ、ボタン、スクリプト順、動的テキスト�
   }
 });
 
-test('縛りON時の直積盤面（キャラ × 縛り）と100項目着地精度', () => {
+test('細分化シャッフル（2分割・4分割）の非隣接分散・重み保存・着地精度', () => {
   const s = S.defaults();
+  assert.equal(s.wheelSplit, 4);
+
+  // Split=1 classic mode
+  s.wheelSplit = 1;
+  assert.equal(S.wheelEntries(s).length, 10);
+
+  // Split=2 and Split=4 scattered anti-adjacent check (including wrap-around)
+  for (const split of [2, 4]) {
+    s.wheelSplit = split;
+    ids.forEach((id, i) => { s.weights[id] = (i % 5) + 1; });
+    const entries = S.wheelEntries(s);
+    assert.equal(entries.length, 10 * split);
+    assert.equal(new Set(entries.map(e => e.id)).size, 10 * split);
+
+    // Every character appears exactly `split` times and never adjacent (including circular boundary)
+    const counts = new Map();
+    for (let i = 0; i < entries.length; i++) {
+      const curr = entries[i].charId;
+      const next = entries[(i + 1) % entries.length].charId;
+      assert.notEqual(curr, next, `Adjacent duplicate at ${i} for split=${split}`);
+      counts.set(curr, (counts.get(curr) || 0) + 1);
+    }
+    for (const id of ids) assert.equal(counts.get(id), split);
+
+    // Total angular weight share per character must stay mathematically identical to unsplit weights
+    const totalWeight = ids.reduce((sum, id) => sum + s.weights[id], 0);
+    const angles = S.cumulativeAngles(entries);
+    for (const id of ids) {
+      let charSpan = 0;
+      entries.forEach((e, idx) => {
+        if (e.charId === id) charSpan += angles[idx + 1] - angles[idx];
+      });
+      assert.ok(Math.abs(charSpan / (Math.PI * 2) - s.weights[id] / totalWeight) < 1e-12);
+    }
+
+    // pickEntryForDraw hits all scattered copies across trials
+    const pickedIds = new Set();
+    for (let k = 0; k < 60; k++) pickedIds.add(S.pickEntryForDraw(entries, ids[0], null, rng));
+    assert.equal(pickedIds.size, split);
+  }
+});
+
+test('縛りON時の直積盤面（キャラ × 縛り）と100/120項目着地精度', () => {
+  const s = { ...S.defaults(), wheelSplit: 1 };
   assert.equal(S.wheelEntries(s).length, 10);
 
   s.challengeEnabled = true;
   s.challengeIds = ['starter_only', 'no_signature', 'no_church'];
   assert.equal(S.wheelEntries(s).length, 30);
+
+  // Split=4 with 3 vows => 10 * 3 * 4 = 120 shuffled slices (non-adjacent chars)
+  s.wheelSplit = 4;
+  const entries120 = S.wheelEntries(s);
+  assert.equal(entries120.length, 120);
+  for (let i = 0; i < entries120.length; i++) {
+    assert.notEqual(entries120[i].charId, entries120[(i + 1) % entries120.length].charId);
+  }
 
   s.challengeIds = challenges.map(c => c.id);
   ids.forEach((id, i) => { s.weights[id] = (i % 5) + 1; });
@@ -278,8 +331,15 @@ test('Canvas実装の着地・連打排他・演出終了・モーション軽�
   wheel.setItems(items);
   assert.deepEqual([...badges], ['×2', '×3', '×4', '×5']);
 
-  // Also smoke-test 30-slice and 100-slice Cartesian wheels on Canvas
-  const cartesianState = { ...S.defaults(), challengeEnabled: true };
+  // Smoke-test default 40-slice split-shuffled wheel + Cartesian wheels on Canvas
+  const split40 = S.wheelEntries(S.defaults());
+  wheel.setItems(split40);
+  assert.equal(split40.length, 40);
+  const landed40 = await wheel.spin({ targetId: split40[27].id, reducedMotion: true });
+  assert.equal(landed40.id, split40[27].id);
+  assert.equal(wheel.getCurrentIndex(), 27);
+
+  const cartesianState = { ...S.defaults(), wheelSplit: 1, challengeEnabled: true };
   wheel.setItems(S.wheelEntries({ ...cartesianState, challengeIds: ['starter_only', 'no_signature', 'no_church'] }));
   const full100 = S.wheelEntries(cartesianState);
   wheel.setItems(full100);
