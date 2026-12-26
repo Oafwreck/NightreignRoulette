@@ -240,7 +240,7 @@ test('縛りON時の直積盤面（キャラ × 縛り）と100項目着地精�
   assert.equal(S.wheelEntries(s).length, 10);
 
   s.challengeEnabled = true;
-  s.challengeIds = ['weapon', 'smithing', 'dual'];
+  s.challengeIds = ['starter_only', 'no_signature', 'no_church'];
   assert.equal(S.wheelEntries(s).length, 30);
 
   s.challengeIds = challenges.map(c => c.id);
@@ -280,7 +280,7 @@ test('Canvas実装の着地・連打排他・演出終了・モーション軽�
 
   // Also smoke-test 30-slice and 100-slice Cartesian wheels on Canvas
   const cartesianState = { ...S.defaults(), challengeEnabled: true };
-  wheel.setItems(S.wheelEntries({ ...cartesianState, challengeIds: ['weapon', 'smithing', 'dual'] }));
+  wheel.setItems(S.wheelEntries({ ...cartesianState, challengeIds: ['starter_only', 'no_signature', 'no_church'] }));
   const full100 = S.wheelEntries(cartesianState);
   wheel.setItems(full100);
   const landed100 = await wheel.spin({ targetId: full100[73].id, reducedMotion: true });

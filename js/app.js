@@ -79,7 +79,7 @@
   const targetPresets = { all: ids(targets), base: ids(targets.filter(t => !t.dlc)) };
   const challengePresets = {
     all: ids(challenges),
-    pick3: ['weapon', 'smithing', 'dual']
+    pick3: ['starter_only', 'no_signature', 'no_church']
   };
 
   function toggle(list, id) {
