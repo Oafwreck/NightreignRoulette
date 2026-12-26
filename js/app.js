@@ -217,6 +217,7 @@
     const error = S.validation(state);
     if (!error) return;
     selectTab($('tab-' + error[0]));
+    if (error[0] === 'expedition') $('extra-options').open = true;
     const selector = error[0] === 'roster' ? '[data-preset]' :
       state.targetEnabled && !state.targetIds.length ? '[data-target]' : '[data-challenge]';
     document.querySelector(selector)?.focus();
@@ -243,8 +244,6 @@
   function renderResult(openCeremonialOverlay = false) {
     const r = state.result;
     $('result-section').hidden = !r;
-    $('copy-result-btn').hidden = !r;
-    $('share-result-btn').hidden = !r;
 
     if (!r) {
       $('result-content').innerHTML = '';
@@ -577,18 +576,6 @@
     else location.reload();
   });
 
-  function shareText(r) {
-    const lines = ['【ELDEN RING NIGHTREIGN キャラクタールーレット】'];
-    for (const m of r.members) {
-      const c = byId(chars, m.charId);
-      const base = r.partySize === 1 ? c.nameJa : `${m.player}：${c.nameJa}`;
-      lines.push(m.challenge ? `${base} ／ 縛り：${m.challenge.name}` : base);
-    }
-    const t = state.targetEnabled ? byId(targets, r.targetId) : null;
-    if (t) lines.push(`ボス：${t.name}（弱点：${t.weakness}）`);
-    return lines.join('\n');
-  }
-
   function notify(text, error = false) {
     clearTimeout(toastTimer);
     $('toast').textContent = text;
@@ -597,37 +584,8 @@
     toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2000);
   }
 
-  async function copy(button, share) {
-    if (busy || (!share && !state.result)) return;
-    let text;
-    try {
-      text = share ? location.href.split('#')[0] + S.encode(state) : shareText(state.result);
-    } catch {
-      notify('URLが長すぎます。カスタム縛りを減らしてください。', true);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      const label = button.querySelector('span');
-      clearTimeout(button.resetTimer);
-      button.originalLabel ??= label.textContent;
-      label.textContent = 'コピー済み';
-      button.classList.add('done');
-      notify(share ? '共有URLをコピーしました' : '結果をコピーしました');
-      button.resetTimer = setTimeout(() => {
-        label.textContent = button.originalLabel;
-        button.classList.remove('done');
-      }, 2000);
-    } catch {
-      window.prompt('自動コピーが使えません。以下を選択してコピーしてください。', text);
-    }
-  }
-
-  $('copy-result-btn').onclick = e => copy(e.currentTarget, false);
-  $('overlay-copy-btn').onclick = e => copy(e.currentTarget, false);
-  all('[data-share]').forEach(button => { button.onclick = () => copy(button, true); });
-
   buildRoster();
+  if (state.targetEnabled || state.challengeEnabled) $('extra-options').open = true;
   syncControls();
   syncRoster();
   renderResult(Boolean(shared?.result));

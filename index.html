@@ -11,14 +11,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ナイトレイン キャラクタールーレット">
   <meta property="og:title" content="ELDEN RING NIGHTREIGN キャラクタールーレット">
-  <meta property="og:description" content="全10キャラ・4分割シャッフル・縛りプレイ・ソロ／マルチ対応のキャラ選択ルーレット。">
+  <meta property="og:description" content="全10キャラ・4分割シャッフル・ソロ／マルチ対応のキャラ選択ルーレット。">
   <meta property="og:url" content="https://oafwreck.github.io/NightreignRoulette/">
   <meta property="og:image" content="https://oafwreck.github.io/NightreignRoulette/assets/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ELDEN RING NIGHTREIGN キャラクタールーレット">
-  <meta name="twitter:description" content="全10キャラ・4分割シャッフル・縛りプレイ・ソロ／マルチ対応のキャラ選択ルーレット。">
+  <meta name="twitter:description" content="全10キャラ・4分割シャッフル・ソロ／マルチ対応のキャラ選択ルーレット。">
   <meta name="twitter:image" content="https://oafwreck.github.io/NightreignRoulette/assets/ogp.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,8 +49,6 @@
       <path d="M16 1.5 17.6 14.4 30.5 16 17.6 17.6 16 30.5 14.4 17.6 1.5 16 14.4 14.4Z" fill="currentColor" stroke="none"/>
       <path d="M7.2 7.2 11.4 11.4M20.6 20.6 24.8 24.8M24.8 7.2 20.6 11.4M11.4 20.6 7.2 24.8" stroke-opacity=".65"/>
     </symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5a4.5 4.5 0 0 1 0-6.4l3.6-3.6a4.5 4.5 0 0 1 6.4 6.4l-2.2 2.2M14.5 9.5a4.5 4.5 0 0 1 0 6.4l-3.6 3.6a4.5 4.5 0 0 1-6.4-6.4l2.2-2.2"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="12.5" rx="1"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h3"/></symbol>
     <symbol id="i-roll" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.4-4.8L3.5 8.5M3.5 3.5v5h5M4 13a8 8 0 0 0 14.4 4.8l2.1-2.3m0 5v-5h-5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.2 20h19.6ZM12 9.5v4.8m0 2.7v.5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3.5m0 13V22M2 12h3.5m13 0H22"/></symbol>
@@ -70,7 +68,6 @@
       <div class="actions header-actions">
         <button id="fast-toggle-btn" aria-pressed="false">高速回転</button>
         <button id="sound-toggle-btn" aria-pressed="true">効果音 ON</button>
-        <button id="share-btn" data-share title="プレイヤー名・カスタムお題を含む設定と結果のURLをコピー"><svg aria-hidden="true"><use href="#i-link"/></svg><span>URL共有</span></button>
       </div>
     </div>
   </header>
@@ -100,8 +97,6 @@
         <div id="result-content" class="result-strip-body" aria-live="polite"></div>
         <div class="actions result-strip-actions">
           <button id="open-overlay-btn"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>大きく表示</span></button>
-          <button id="copy-result-btn" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg><span>結果をコピー</span></button>
-          <button id="share-result-btn" data-share hidden title="設定と結果のURLをコピー"><svg aria-hidden="true"><use href="#i-link"/></svg><span>URLを共有</span></button>
         </div>
       </section>
     </section>
@@ -144,30 +139,37 @@
           </div>
           <p class="switch-hint">各キャラのマスを分割してバラバラに配置します。</p>
         </section>
-        <section>
-          <h2><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ</button></h2>
-          <p class="switch-hint">ONにするとルーレットのマスが「キャラ × 縛り」に増えます。</p>
-          <div id="challenge-options" hidden>
-            <div class="options" role="group" aria-label="縛りプリセット">
-              <button data-challenge-preset="all">全て (10)</button>
-              <button data-challenge-preset="pick3">厳選 (3)</button>
+        <section class="extra-section">
+          <details id="extra-options" class="extra-options">
+            <summary>おまけ設定（ボス・縛りプレイ）</summary>
+            <div class="extra-body">
+              <div class="extra-block">
+                <h2 class="extra-heading"><button id="target-toggle" class="switch" aria-pressed="false" aria-controls="target-options"><svg aria-hidden="true"><use href="#i-target"/></svg>ボス（夜の王）</button></h2>
+                <div id="target-options" hidden>
+                  <div class="options" role="group" aria-label="ボスプリセット">
+                    <button data-target-preset="all">全員 (10)</button>
+                    <button data-target-preset="base">本編のみ (8)</button>
+                  </div>
+                  <div id="targets" role="group" aria-label="ボス候補"></div>
+                </div>
+              </div>
+              <div class="extra-block">
+                <h2 class="extra-heading"><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ</button></h2>
+                <p class="switch-hint">ONにするとルーレットのマスが「キャラ × 縛り」に増えます。</p>
+                <div id="challenge-options" hidden>
+                  <div class="options" role="group" aria-label="縛りプリセット">
+                    <button data-challenge-preset="all">全て (10)</button>
+                    <button data-challenge-preset="pick3">厳選 (3)</button>
+                  </div>
+                  <div id="challenges" role="group" aria-label="縛り内容の候補"></div>
+                  <form id="add-challenge">
+                    <input id="custom-challenge" aria-label="カスタム縛り" placeholder="カスタム縛りを追加（40文字まで）" maxlength="40" required>
+                    <button>追加</button>
+                  </form>
+                </div>
+              </div>
             </div>
-            <div id="challenges" role="group" aria-label="縛り内容の候補"></div>
-            <form id="add-challenge">
-              <input id="custom-challenge" aria-label="カスタム縛り" placeholder="カスタム縛りを追加（40文字まで）" maxlength="40" required>
-              <button>追加</button>
-            </form>
-          </div>
-        </section>
-        <section>
-          <h2><button id="target-toggle" class="switch" aria-pressed="false" aria-controls="target-options"><svg aria-hidden="true"><use href="#i-target"/></svg>ボス（夜の王）</button></h2>
-          <div id="target-options" hidden>
-            <div class="options" role="group" aria-label="ボスプリセット">
-              <button data-target-preset="all">全員 (10)</button>
-              <button data-target-preset="base">本編のみ (8)</button>
-            </div>
-            <div id="targets" role="group" aria-label="ボス候補"></div>
-          </div>
+          </details>
         </section>
       </div>
 
@@ -214,8 +216,6 @@
             <span>もう一度回す</span>
             <span class="seal-ornament" aria-hidden="true"></span>
           </button>
-          <button id="overlay-copy-btn"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>結果をコピー</span></button>
-          <button id="overlay-share-btn" data-share><svg aria-hidden="true"><use href="#i-link"/></svg><span>URL共有</span></button>
           <button id="overlay-close-btn" data-close-overlay><svg aria-hidden="true"><use href="#i-close"/></svg><span>閉じる</span></button>
         </div>
       </div>

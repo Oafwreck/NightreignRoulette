@@ -965,6 +965,45 @@ h2 + label { margin-top: 8px; }
   color: var(--ash-muted);
 }
 
+/* Low-priority collapsed extras (Boss / Challenges) */
+.extra-section { padding-block: 14px 16px; }
+
+.extra-options summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ash-subtle);
+  cursor: pointer;
+  user-select: none;
+  transition: color 160ms ease;
+}
+
+.extra-options summary::-webkit-details-marker { display: none; }
+.extra-options summary:hover { color: var(--ash-muted); }
+
+.extra-options summary::after {
+  content: "+";
+  font-size: 14px;
+  color: var(--ash-subtle);
+}
+
+.extra-options[open] summary { color: var(--ash-muted); }
+.extra-options[open] summary::after { content: "−"; }
+
+.extra-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.extra-heading { font-size: 13px; }
+
 .switch::after {
   content: 'OFF';
   font: 600 10.5px/1.6 var(--font-latin);
