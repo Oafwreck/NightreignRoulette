@@ -378,6 +378,38 @@ test('Canvas実装の着地・連打排他・演出終了・モーション軽�
   assert.equal(wheel.isSpinning, false);
   wheel.draw = draw;
   assert.equal((await wheel.spin({ targetId: ids[0], reducedMotion: true })).id, ids[0]);
+
+  // Verify offscreen cache renders 120-slice disc ONCE and uses O(1) drawImage per frame
+  let discBuilds = 0;
+  let drawImageCalls = 0;
+  const cachedCtx = new Proxy({
+    createRadialGradient: gradient,
+    createLinearGradient: gradient,
+    measureText: text => ({ width: String(text).length * 8 }),
+    drawImage: () => { drawImageCalls++; }
+  }, { get: (target, key) => target[key] ?? noop });
+  global.document = {
+    createElement: () => ({ width: 0, height: 0, getContext: () => cachedCtx })
+  };
+  const cachedWheel = new window.AstrolabeWheel({
+    getContext: () => cachedCtx, style: {},
+    parentElement: { getBoundingClientRect: () => ({ width: 500 }) }
+  });
+  const origRenderDisc = cachedWheel.renderDisc.bind(cachedWheel);
+  cachedWheel.renderDisc = (...args) => { discBuilds++; return origRenderDisc(...args); };
+  const s120 = { ...S.defaults(), wheelSplit: 4, challengeEnabled: true, challengeIds: ['starter_only', 'no_signature', 'no_church'] };
+  const items120 = S.wheelEntries(s120);
+  assert.equal(items120.length, 120);
+  cachedWheel.setItems(items120);
+  assert.equal(discBuilds, 1);
+  drawImageCalls = 0;
+  const spin120 = cachedWheel.spin({ targetId: items120[88].id });
+  for (let f = 1; f <= 30; f++) tick(f * 200);
+  tick(10000);
+  await spin120;
+  assert.equal(discBuilds, 1, 'Disc must be cached once across all spin frames');
+  assert.ok(drawImageCalls >= 30 * 3, 'Each spin frame composites cached offscreen layers');
+  delete global.document;
 });
 
 (async () => {

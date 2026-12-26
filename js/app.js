@@ -634,5 +634,8 @@
   renderSlots();
   renderHistory();
   if (!storage) $('storage-warning').hidden = false;
-  document.fonts?.ready.then(() => wheel.draw());
+  document.fonts?.ready.then(() => {
+    wheel.invalidateDisc();
+    wheel.draw();
+  });
 })();
