@@ -143,11 +143,11 @@
     const meta = $('wheel-count-meta');
     if (state.challengeEnabled && pool.length && vows.length) {
       meta.textContent = state.wheelSplit > 1
-        ? `盤面項目：${pool.length}夜渡り × ${vows.length}縛り（細分化シャッフル）＝ ${entries.length}項目`
-        : `盤面項目：${pool.length}夜渡り × ${vows.length}縛り ＝ ${entries.length}項目`;
+        ? `盤面：${pool.length}キャラ × ${vows.length}縛り（シャッフル）＝ ${entries.length}マス`
+        : `盤面：${pool.length}キャラ × ${vows.length}縛り ＝ ${entries.length}マス`;
       meta.hidden = false;
     } else if (state.wheelSplit > 1 && pool.length) {
-      meta.textContent = `盤面項目：${pool.length}夜渡り × ${state.wheelSplit}分割シャッフル ＝ ${entries.length}項目`;
+      meta.textContent = `盤面：${pool.length}キャラ × ${state.wheelSplit}分割 ＝ ${entries.length}マス`;
       meta.hidden = false;
     } else {
       meta.hidden = true;
@@ -161,10 +161,10 @@
         ? S.entryId(last.charId, state.challengeEnabled ? last.challenge?.id || null : null)
         : null;
     wheel.setItems(entries, selectedEntryId);
-    ticker.textContent = last ? describeMember(last, state.partySize) : '円環を回し、夜渡りを定めよ';
+    ticker.textContent = last ? describeMember(last, state.partySize) : 'ボタンを押してルーレットを回す';
     $('roulette-canvas').setAttribute('aria-label', entries.length
-      ? `夜渡りの抽選円環（全${entries.length}項目）`
-      : '夜渡りの抽選円環（候補なし）');
+      ? `キャラクタールーレット（全${entries.length}マス）`
+      : 'キャラクタールーレット（候補なし）');
   }
 
   function syncPreset(button, pool, chosen) {
@@ -206,10 +206,10 @@
     $('notice-text').textContent = error?.[1] || '';
     spin.disabled = busy || Boolean(error);
     $('spin-btn-text').textContent = busy
-      ? '選定中…'
+      ? '抽選中…'
       : state.partySize === 1
-        ? (state.challengeEnabled ? '夜渡り×縛りを選ぶ' : '夜渡りを選ぶ')
-        : `${state.partySize}人編成を選ぶ`;
+        ? 'ルーレットを回す'
+        : `${state.partySize}人分を回す`;
     all('[data-reroll]').forEach(b => { b.disabled = spin.disabled; });
   }
 
@@ -235,7 +235,7 @@
       const c = byId(chars, members[i]?.charId);
       return `<div class="${current ? 'active' : c ? 'decided' : ''}">
         <small>P${i + 1}　${esc(S.playerName(state, i))}</small>
-        ${current ? '選定中…' : c ? c.nameJa : '待機'}
+        ${current ? '抽選中…' : c ? c.nameJa : '待機'}
       </div>`;
     }).join('');
   }
@@ -261,15 +261,13 @@
     const t = state.targetEnabled ? byId(targets, r.targetId) : null;
     $('result-content').innerHTML = `
       <span class="strip-primary">${primaryParts.join(' ／ ')}</span>
-      ${t ? `<span class="strip-sub">標的：${t.name}（弱点：${t.weakness}）</span>` : ''}
+      ${t ? `<span class="strip-sub">ボス：${t.name}（弱点：${t.weakness}）</span>` : ''}
     `;
 
     // Build Dramatic FromSoftware Ceremonial Overlay (ONLY Character Name + Challenge if ON)
     const firstChar = byId(chars, r.members[0].charId);
     $('overlay-watermark').innerHTML = window.getNightfarerEmblemSVG(firstChar.emblem);
-    $('overlay-inscription').textContent = r.partySize === 1
-      ? (state.challengeEnabled ? 'NIGHTFARER & VOW CHOSEN' : 'NIGHTFARER CHOSEN')
-      : 'EXPEDITION FORMED';
+    $('overlay-inscription').textContent = 'RESULT';
 
     let bodyHtml = '';
     if (r.partySize === 1) {
@@ -281,7 +279,7 @@
       if (vow) {
         bodyHtml += `
           <div class="fs-vow-block">
-            <span class="fs-vow-label">縛り内容</span>
+            <span class="fs-vow-label">縛りプレイ</span>
             <p class="fs-vow-name">${esc(vow.name)}</p>
             ${detail ? `<p class="fs-vow-detail">${esc(detail)}</p>` : ''}
           </div>
@@ -305,7 +303,7 @@
     }
 
     if (t) {
-      bodyHtml += `<p class="fs-target-line">標的：${t.name}　／　弱点：${t.weakness}</p>`;
+      bodyHtml += `<p class="fs-target-line">ボス：${t.name}　／　弱点：${t.weakness}</p>`;
     }
 
     $('overlay-body').innerHTML = bodyHtml;
@@ -354,9 +352,9 @@
           const base = entry.partySize > 1 ? `${esc(m.player)}：${c.nameJa}` : c.nameJa;
           return m.challenge ? `${base}（${esc(m.challenge.name)}）` : base;
         }).join(' ／ ')}
-        ${target ? `<small>標的　${target.name}</small>` : ''}
+        ${target ? `<small>ボス　${target.name}</small>` : ''}
       </div></li>`;
-    }).join('') || '<li class="empty">円環を回すと、ここに出撃編成が記録されます。</li>';
+    }).join('') || '<li class="empty">ルーレットを回すと履歴が記録されます。</li>';
   }
 
   function updateSettings(changePool = false) {
@@ -580,14 +578,14 @@
   });
 
   function shareText(r) {
-    const lines = ['【ELDEN RING NIGHTREIGN 夜渡りルーレット】'];
+    const lines = ['【ELDEN RING NIGHTREIGN キャラクタールーレット】'];
     for (const m of r.members) {
       const c = byId(chars, m.charId);
       const base = r.partySize === 1 ? c.nameJa : `${m.player}：${c.nameJa}`;
       lines.push(m.challenge ? `${base} ／ 縛り：${m.challenge.name}` : base);
     }
     const t = state.targetEnabled ? byId(targets, r.targetId) : null;
-    if (t) lines.push(`標的：${t.name}（弱点：${t.weakness}）`);
+    if (t) lines.push(`ボス：${t.name}（弱点：${t.weakness}）`);
     return lines.join('\n');
   }
 

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ELDEN RING NIGHTREIGN — 夜渡り選定の円環</title>
-  <meta name="description" content="ソロ・デュオ・トリオの夜渡りと縛りプレイ内容を選ぶナイトレインの出撃ルーレット。">
+  <title>ELDEN RING NIGHTREIGN キャラクタールーレット</title>
+  <meta name="description" content="ELDEN RING NIGHTREIGN（エルデンリング ナイトレイン）のキャラクターをランダムに選ぶルーレットサイト。">
   <meta name="theme-color" content="#04060a">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="canonical" href="https://oafwreck.github.io/NightreignRoulette/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="夜渡り選定の円環">
-  <meta property="og:title" content="ELDEN RING NIGHTREIGN — 夜渡り選定の円環">
-  <meta property="og:description" content="全10名の夜渡り・縛りプレイ盤面拡張・ソロ／デュオ／トリオ対応の出撃ルーレット。">
+  <meta property="og:site_name" content="ナイトレイン キャラクタールーレット">
+  <meta property="og:title" content="ELDEN RING NIGHTREIGN キャラクタールーレット">
+  <meta property="og:description" content="全10キャラ・4分割シャッフル・縛りプレイ・ソロ／マルチ対応のキャラ選択ルーレット。">
   <meta property="og:url" content="https://oafwreck.github.io/NightreignRoulette/">
   <meta property="og:image" content="https://oafwreck.github.io/NightreignRoulette/assets/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ELDEN RING NIGHTREIGN — 夜渡り選定の円環">
-  <meta name="twitter:description" content="全10名の夜渡り・縛りプレイ盤面拡張・ソロ／デュオ／トリオ対応の出撃ルーレット。">
+  <meta name="twitter:title" content="ELDEN RING NIGHTREIGN キャラクタールーレット">
+  <meta name="twitter:description" content="全10キャラ・4分割シャッフル・縛りプレイ・ソロ／マルチ対応のキャラ選択ルーレット。">
   <meta name="twitter:image" content="https://oafwreck.github.io/NightreignRoulette/assets/ogp.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-lockup">
-        <h1><svg aria-hidden="true"><use href="#i-star"/></svg><span><small>ELDEN RING NIGHTREIGN</small>夜渡り選定の円環</span></h1>
+        <h1><svg aria-hidden="true"><use href="#i-star"/></svg><span><small>ELDEN RING NIGHTREIGN</small>キャラクタールーレット</span></h1>
       </div>
       <div class="actions header-actions">
         <button id="fast-toggle-btn" aria-pressed="false">高速回転</button>
@@ -76,16 +76,16 @@
   </header>
 
   <main class="container altar-layout">
-    <section class="stage" aria-label="ルーレットと選定結果" id="stage" aria-busy="false">
+    <section class="stage" aria-label="ルーレットと結果" id="stage" aria-busy="false">
       <div id="slots" class="slots" aria-live="polite" hidden></div>
-      <div id="wheel-live-ticker" class="ticker" aria-live="off">円環を回し、夜渡りを定めよ</div>
+      <div id="wheel-live-ticker" class="ticker" aria-live="off">ボタンを押してルーレットを回す</div>
       <p id="wheel-count-meta" class="wheel-meta" hidden></p>
       <div class="wheel-shell">
-        <canvas id="roulette-canvas" width="500" height="500" role="img" aria-label="夜渡りの抽選円環"></canvas>
+        <canvas id="roulette-canvas" width="500" height="500" role="img" aria-label="キャラクタールーレット"></canvas>
       </div>
       <button id="spin-btn" aria-keyshortcuts="Space" aria-describedby="status-notice">
         <span class="seal-ornament" aria-hidden="true"></span>
-        <span id="spin-btn-text">夜渡りを選ぶ</span>
+        <span id="spin-btn-text">ルーレットを回す</span>
         <kbd aria-hidden="true">Space</kbd>
         <span class="seal-ornament" aria-hidden="true"></span>
       </button>
@@ -96,7 +96,7 @@
 
       <!-- Quiet 1-line strip below wheel after dismissing the full FromSoftware overlay -->
       <section id="result-section" class="result-strip" aria-labelledby="result-heading" hidden>
-        <h2 id="result-heading" class="sr-only">選定結果</h2>
+        <h2 id="result-heading" class="sr-only">抽選結果</h2>
         <div id="result-content" class="result-strip-body" aria-live="polite"></div>
         <div class="actions result-strip-actions">
           <button id="open-overlay-btn"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>大きく表示</span></button>
@@ -106,47 +106,47 @@
       </section>
     </section>
 
-    <aside class="panel ledger" aria-label="出撃設定と候補管理">
-      <div role="tablist" aria-label="出撃メニュー">
-        <button role="tab" id="tab-expedition" aria-selected="true" aria-controls="expedition" tabindex="0"><svg aria-hidden="true"><use href="#i-sword"/></svg>出撃</button>
-        <button role="tab" id="tab-roster" aria-selected="false" aria-controls="roster" tabindex="-1"><svg aria-hidden="true"><use href="#i-star"/></svg>夜渡り</button>
+    <aside class="panel ledger" aria-label="設定と候補管理">
+      <div role="tablist" aria-label="メニュー">
+        <button role="tab" id="tab-expedition" aria-selected="true" aria-controls="expedition" tabindex="0"><svg aria-hidden="true"><use href="#i-sword"/></svg>設定</button>
+        <button role="tab" id="tab-roster" aria-selected="false" aria-controls="roster" tabindex="-1"><svg aria-hidden="true"><use href="#i-star"/></svg>キャラ</button>
         <button role="tab" id="tab-history" aria-selected="false" aria-controls="history" tabindex="-1"><svg aria-hidden="true"><use href="#i-history"/></svg>履歴・統計</button>
       </div>
       <div role="tabpanel" id="expedition" aria-labelledby="tab-expedition" tabindex="0">
         <section>
-          <h2>出撃人数</h2>
-          <div class="options" role="group" aria-label="出撃人数">
+          <h2>人数</h2>
+          <div class="options" role="group" aria-label="人数">
             <button data-party-size="1" aria-pressed="true">ソロ <small>1人</small></button>
             <button data-party-size="2" aria-pressed="false">デュオ <small>2人</small></button>
             <button data-party-size="3" aria-pressed="false">トリオ <small>3人</small></button>
           </div>
           <div id="player-names-wrap" hidden>
-            <label>P1<input id="player-name-0" maxlength="16" placeholder="夜渡り I"></label>
-            <label>P2<input id="player-name-1" maxlength="16" placeholder="夜渡り II"></label>
-            <label>P3<input id="player-name-2" maxlength="16" placeholder="夜渡り III"></label>
+            <label>P1<input id="player-name-0" maxlength="16" placeholder="プレイヤー1"></label>
+            <label>P2<input id="player-name-1" maxlength="16" placeholder="プレイヤー2"></label>
+            <label>P3<input id="player-name-2" maxlength="16" placeholder="プレイヤー3"></label>
           </div>
         </section>
         <section>
-          <h2>抽選ルール</h2>
-          <label><input type="checkbox" id="opt-avoid-repeat">前回の夜渡りを除外する</label>
-          <p class="note">候補が足りない場合は前回の夜渡りも対象です。</p>
-          <label id="opt-unique-party-wrap"><input type="checkbox" id="opt-unique-party">パーティ内で重複させない</label>
+          <h2>ルール</h2>
+          <label><input type="checkbox" id="opt-avoid-repeat">前回のキャラを連続で出さない</label>
+          <p class="note">候補が足りない場合は前回のキャラも対象になります。</p>
+          <label id="opt-unique-party-wrap"><input type="checkbox" id="opt-unique-party">パーティ内で被りなし</label>
         </section>
         <section>
           <div class="row">
-            <h2>盤面細分化シャッフル</h2>
+            <h2>マス分割シャッフル</h2>
             <button id="shuffle-wheel-btn" class="compact-action" hidden><svg aria-hidden="true"><use href="#i-roll"/></svg>再シャッフル</button>
           </div>
-          <div class="options" role="group" aria-label="盤面分割数">
+          <div class="options" role="group" aria-label="分割数">
             <button data-wheel-split="1" aria-pressed="false">通常 <small>×1</small></button>
             <button data-wheel-split="2" aria-pressed="false">2分割 <small>×2</small></button>
             <button data-wheel-split="4" aria-pressed="true">4分割 <small>×4</small></button>
           </div>
-          <p class="switch-hint">出目を細分化してバラバラに配置し、終盤の予想を防ぎます。</p>
+          <p class="switch-hint">各キャラのマスを分割してバラバラに配置します。</p>
         </section>
         <section>
-          <h2><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ（盤面拡張）</button></h2>
-          <p class="switch-hint">ONにするとルーレット項目が「夜渡り × 縛り内容」に増えます。</p>
+          <h2><button id="challenge-toggle" class="switch" aria-pressed="false" aria-controls="challenge-options"><svg aria-hidden="true"><use href="#i-scroll"/></svg>縛りプレイ</button></h2>
+          <p class="switch-hint">ONにするとルーレットのマスが「キャラ × 縛り」に増えます。</p>
           <div id="challenge-options" hidden>
             <div class="options" role="group" aria-label="縛りプリセット">
               <button data-challenge-preset="all">全て (10)</button>
@@ -160,37 +160,37 @@
           </div>
         </section>
         <section>
-          <h2><button id="target-toggle" class="switch" aria-pressed="false" aria-controls="target-options"><svg aria-hidden="true"><use href="#i-target"/></svg>標的（夜の王）</button></h2>
+          <h2><button id="target-toggle" class="switch" aria-pressed="false" aria-controls="target-options"><svg aria-hidden="true"><use href="#i-target"/></svg>ボス（夜の王）</button></h2>
           <div id="target-options" hidden>
-            <div class="options" role="group" aria-label="標的プリセット">
+            <div class="options" role="group" aria-label="ボスプリセット">
               <button data-target-preset="all">全員 (10)</button>
               <button data-target-preset="base">本編のみ (8)</button>
             </div>
-            <div id="targets" role="group" aria-label="標的候補"></div>
+            <div id="targets" role="group" aria-label="ボス候補"></div>
           </div>
         </section>
       </div>
 
       <div role="tabpanel" id="roster" aria-labelledby="tab-roster" tabindex="0" hidden>
         <section>
-          <div class="row"><h2>対象の夜渡り</h2><span id="pool-count"></span></div>
-          <div class="options" role="group" aria-label="夜渡りプリセット">
+          <div class="row"><h2>対象キャラクター</h2><span id="pool-count"></span></div>
+          <div class="options" role="group" aria-label="キャラプリセット">
             <button data-preset="all">全員 (10)</button>
             <button data-preset="base">本編のみ (8)</button>
             <button data-preset="initial">初期解放 (6)</button>
           </div>
-          <div class="row weight-info"><small>抽選ルール適用前の確率</small><button id="reset-weights">重みを均等に戻す</button></div>
-          <div id="roster-grid" role="group" aria-label="夜渡り候補と重み"></div>
+          <div class="row weight-info"><small>出現確率（重み付け）</small><button id="reset-weights">重みをリセット</button></div>
+          <div id="roster-grid" role="group" aria-label="キャラ候補と重み"></div>
         </section>
       </div>
 
       <div role="tabpanel" id="history" aria-labelledby="tab-history" tabindex="0" hidden>
         <section>
-          <div class="row"><h2>選出回数</h2><small>直近30件の編成から集計</small></div>
+          <div class="row"><h2>出た回数</h2><small>直近30件から集計</small></div>
           <ol id="stats"></ol>
         </section>
         <section>
-          <div class="row"><h2>出撃履歴 <small id="history-count"></small></h2><button id="clear-history-btn" hidden>消去</button></div>
+          <div class="row"><h2>履歴 <small id="history-count"></small></h2><button id="clear-history-btn" hidden>消去</button></div>
           <ol id="history-list"></ol>
         </section>
       </div>
@@ -205,8 +205,8 @@
       <div class="banner-rule banner-rule-top" aria-hidden="true"><span></span></div>
       <div id="overlay-watermark" class="banner-watermark" aria-hidden="true"></div>
       <div class="banner-inner">
-        <h2 id="overlay-title" class="sr-only">選定結果</h2>
-        <p id="overlay-inscription" class="banner-inscription" lang="en">NIGHTFARER CHOSEN</p>
+        <h2 id="overlay-title" class="sr-only">抽選結果</h2>
+        <p id="overlay-inscription" class="banner-inscription" lang="en">RESULT</p>
         <div id="overlay-body" class="banner-body"></div>
         <div class="banner-actions">
           <button id="overlay-spin-btn" class="seal-btn-inline">

@@ -1,4 +1,4 @@
-# DESIGN.md — ELDEN RING NIGHTREIGN 夜渡り選定の円環
+# DESIGN.md — ELDEN RING NIGHTREIGN キャラクタールーレット
 
 作成担当: `owMorphique`（自律UI/UX設計 / `pen.dev` 未接続のため正本仕様として策定）  
 対象プロダクト: ビルド不要の静的Webアプリ（`file://` 直接起動および HTTP 静的配信の両対応）

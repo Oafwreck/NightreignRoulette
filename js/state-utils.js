@@ -7,7 +7,7 @@
   const charIds = ids(chars);
   const targetIds = ids(targets);
   const presetIds = ids(challenges);
-  const names = ['夜渡り I', '夜渡り II', '夜渡り III'];
+  const names = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'];
   const key = 'nr_roulette_state_v2';
   const oldKey = 'nr_roulette_state_v1';
   const DEFAULT_SEED = 0x5a17c3;
@@ -397,11 +397,11 @@
   }
 
   function validation(state) {
-    if (!state.enabledIds.length) return ['roster', '夜渡りを1人以上選択してください。'];
+    if (!state.enabledIds.length) return ['roster', 'キャラを1人以上選択してください。'];
     if (state.uniqueInParty && state.enabledIds.length < state.partySize)
-      return ['roster', `重複なしで選ぶには夜渡りを${state.partySize}人以上選択してください。`];
-    if (state.targetEnabled && !state.targetIds.length) return ['expedition', '標的を1体以上選ぶか、標的をオフにしてください。'];
-    if (state.challengeEnabled && !state.challengeIds.length) return ['expedition', '縛り内容を1件以上選ぶか、縛りをオフにしてください。'];
+      return ['roster', `被りなしで選ぶにはキャラを${state.partySize}人以上選択してください。`];
+    if (state.targetEnabled && !state.targetIds.length) return ['expedition', 'ボスを1体以上選ぶか、オフにしてください。'];
+    if (state.challengeEnabled && !state.challengeIds.length) return ['expedition', '縛りを1件以上選ぶか、オフにしてください。'];
     return null;
   }
 
