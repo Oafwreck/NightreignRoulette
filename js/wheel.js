@@ -115,9 +115,9 @@
         return Promise.resolve(winner);
       }
 
-      const extraTurns = fast ? 3 : 6 + Math.floor(random() * 3);
+      const extraTurns = fast ? 6 : 11 + Math.floor(random() * 4);
       const totalDelta = extraTurns * TWO_PI + deltaMod;
-      const durationMs = fast ? 1750 : 4100 + random() * 550;
+      const durationMs = fast ? 3500 : 8200 + random() * 1100;
 
       this.isSpinning = true;
       this.highlightedId = null;

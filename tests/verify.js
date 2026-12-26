@@ -302,6 +302,8 @@ test('Canvas実装の着地・連打排他・演出終了・モーション軽�
   assert.equal(await wheel.spin({ targetId: ids[1] }), null);
   tick(1000);
   tick(5000);
+  assert.equal(wheel.isSpinning, true);
+  tick(10000);
   assert.equal(wheel.getCurrentIndex(), 8);
   assert.equal((await task).id, ids[8]);
   assert.ok(wheel.particles.length >= 18 && wheel.particles.length <= 24);
