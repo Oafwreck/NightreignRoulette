@@ -34,3 +34,4 @@ node tests/verify.js
 - 本サイトは非公式のファンメイドツールです。ゲーム本編の名称・商標・権利は各権利者に帰属します。
 - 外部の版権画像・公式ロゴ・ゲーム内アセット・外部音声ファイルは一切使用していません（紋章・アイコン・天球儀・背景ノイズ・効果音はすべてオリジナルの Canvas / SVG / CSS / Web Audio 描画・合成です）。
 - フォントは Google Fonts 経由で **SIL Open Font License 1.1（OFL-1.1）** の書体のみを使用しています（`Cinzel`・`Shippori Mincho`・`Noto Sans JP`）。
+- ソースコードおよびオリジナルSVG/OGP画像のライセンスは [MIT License](LICENSE) です。
