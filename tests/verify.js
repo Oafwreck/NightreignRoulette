@@ -229,7 +229,7 @@ test('DOM ID、ARIAタブ、ボタン、スクリプト順、動的テキスト�
     assert.ok(html.includes(`role="tabpanel" id="${panel}" aria-labelledby="${id}" tabindex="0"${i ? ' hidden' : ''}>`));
   });
   for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Space']) assert.ok(app.includes(key));
-  assert.deepEqual([...html.matchAll(/<script defer src="js\/(.*?)\.js"/g)].map(m => m[1]),
+  assert.deepEqual([...html.matchAll(/<script defer src="js\/(.*?)\.js(?:\?[^"]*)?"/g)].map(m => m[1]),
     ['characters', 'expedition-data', 'state-utils', 'audio', 'wheel', 'app']);
   for (const safe of ['esc(m.player)', 'esc(vow.name)', 'esc(m.challenge.name)', 'esc(c.name)', 'esc(S.playerName']) {
     assert.ok(app.includes(safe), safe);
